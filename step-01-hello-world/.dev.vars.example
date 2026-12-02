@@ -1,0 +1,5 @@
+# Example local variables for development
+# Copy this to .dev.vars and fill in your values
+# DO NOT commit .dev.vars to git
+
+# No secrets needed for step 01
