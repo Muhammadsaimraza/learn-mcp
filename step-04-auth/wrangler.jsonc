@@ -1,0 +1,20 @@
+{
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-02",
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "3d33e4e795ef4ebeaefeeb9f68f56ee4",
+			"remote": true
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "learn_mcp_step_04_auth",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "fdaeab9d-769a-4e67-9445-79c0410d9463",
+			"remote": true
+		}
+	]
+}
