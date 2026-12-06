@@ -1,0 +1,6 @@
+# Step 06 Neon Production .dev.vars
+# Copy this to .dev.vars and fill in real values before running locally or deploying.
+
+DATABASE_URL=postgresql://user:password@hyperdrive-host:port/dbname?sslmode=require
+BETTER_AUTH_SECRET=<your-better-auth-secret>
+HYPERDRIVE=<hyperdrive-binding-value-from-wrangler>

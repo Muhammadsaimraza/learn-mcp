@@ -1,0 +1,26 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-06",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-05",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "35ca5b52651947fa8b9c56edcb539233"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "learn_mcp_step_06_auth",
+			"database_name": "learn_mcp_step_06_auth",
+			"database_id": "e87db43d-1824-4369-a9a5-4dc5376779ff",
+			"remote": true
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
+}
