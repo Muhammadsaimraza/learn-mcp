@@ -29,21 +29,23 @@ export const WidgetMeta = {
 };
 
 // Auto-dispatch handler for widget data messages from host
-window.addEventListener("message", (event) => {
-  if (event.data?.type === "mcp:widget:data") {
-    const { resource, payload } = event.data;
-    if (resource === "ui://orders-table") {
-      OrdersTableApp.render(payload);
-    } else if (resource === "ui://sales-chart") {
-      SalesChartApp.render(payload);
-    } else if (resource === "ui://order-form") {
-      // Order form is interactive; initial data is handled internally
+if (typeof window !== "undefined") {
+  window.addEventListener("message", (event) => {
+    if (event.data?.type === "mcp:widget:data") {
+      const { resource, payload } = event.data;
+      if (resource === "ui://orders-table") {
+        OrdersTableApp.render(payload);
+      } else if (resource === "ui://sales-chart") {
+        SalesChartApp.render(payload);
+      } else if (resource === "ui://order-form") {
+        // Order form is interactive; initial data is handled internally
+      }
     }
-  }
-});
+  });
 
-// Initialize all widgets when the page loads
-document.addEventListener("DOMContentLoaded", () => {
-  // The MCP host will inject the widget data through messages
-  // This is where we'd initialize each widget
-});
+  // Initialize all widgets when the page loads
+  document.addEventListener("DOMContentLoaded", () => {
+    // The MCP host will inject the widget data through messages
+    // This is where we'd initialize each widget
+  });
+}

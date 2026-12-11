@@ -15,17 +15,17 @@
     "eval:retrieval": "tsx src/eval/retrieval.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/server": "^2.4.0",
     "agents": "^0.34.1",
     "better-auth": "^1.7.29",
     "pg": "^8.23.1",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
-    "zod": "^4.0.0",
-    "@modelcontextprotocol/ext-apps": "^2.0.4"
+    "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin-workers": "^0.7.0",
+    "@cloudflare/vitest-pool-workers": "^0.7.8",
     "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^22.20.7",

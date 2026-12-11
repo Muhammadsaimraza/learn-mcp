@@ -66,11 +66,13 @@ export function createServer(options: CreateServerOptions): McpServer {
 
   // OrdersTable widget - linked to list_orders
   server.registerResource(
-    "ui://orders-table",
-    {
+    "ui://orders-table",   // name
+    "ui://orders-table",   // uriOrTemplate (required by SDK)
+    {                      // config
       title: "Orders Table",
       description: "Interactive table showing orders for the authenticated company.",
-      mimeType: "text/html",
+      mimeType: "text/html;profile=mcp-app",
+      _meta: { ui: { csp: {} } },
     },
     async () => {
       const html = `
@@ -100,26 +102,52 @@ export function createServer(options: CreateServerOptions): McpServer {
   <script>
     // Initialize OrdersTable widget in the iframe
     const container = document.getElementById('app');
-    // Widget renders when host sends data via postMessage
+    // Handle BOTH MCP Apps JSON-RPC (ui/notifications/tool-result, ui/initialize)
+    // AND mcp:widget:data postMessage
     window.addEventListener('message', (event) => {
-      if (event.data?.type === 'mcp:widget:data' && event.data.resource === 'ui://orders-table') {
-        renderOrdersTable(event.data.payload);
+      const data = event.data;
+      if (!data) return;
+
+      // MCP Apps JSON-RPC protocol
+      if (data.jsonrpc === '2.0') {
+        if (data.method === 'ui/notifications/tool-result' && data.params?.resource === 'ui://orders-table') {
+          renderOrdersTable(data.params.structuredContent || data.params.result);
+        } else if (data.method === 'ui/initialize') {
+          // Widget initialized - ready to receive data
+        }
+      }
+      // Legacy mcp:widget:data postMessage
+      else if (data.type === 'mcp:widget:data' && data.resource === 'ui://orders-table') {
+        renderOrdersTable(data.payload);
+      }
+      // Structured content from tool result
+      else if (data.structuredContent && data.resource === 'ui://orders-table') {
+        renderOrdersTable(data.structuredContent);
       }
     });
   </script>
 </body>
 </html>`;
-      return { contents: [{ uri: "ui://orders-table", mimeType: "text/html", text: html }] };
+      return {
+        contents: [{
+          uri: "ui://orders-table",
+          mimeType: "text/html;profile=mcp-app",
+          text: html,
+          _meta: { ui: { csp: {} } }
+        }]
+      };
     }
   );
 
   // SalesChart widget - linked to get_sales_summary
   server.registerResource(
-    "ui://sales-chart",
-    {
+    "ui://sales-chart",   // name
+    "ui://sales-chart",   // uriOrTemplate (required by SDK)
+    {                     // config
       title: "Sales Chart",
       description: "Interactive chart showing sales totals grouped by month, product, or customer.",
-      mimeType: "text/html",
+      mimeType: "text/html;profile=mcp-app",
+      _meta: { ui: { csp: {} } },
     },
     async () => {
       const html = `
@@ -148,25 +176,51 @@ export function createServer(options: CreateServerOptions): McpServer {
   </div>
   <script src="/dist/widgets.js"></script>
   <script>
+    // Handle BOTH MCP Apps JSON-RPC AND mcp:widget:data postMessage
     window.addEventListener('message', (event) => {
-      if (event.data?.type === 'mcp:widget:data' && event.data.resource === 'ui://sales-chart') {
-        renderSalesChart(event.data.payload);
+      const data = event.data;
+      if (!data) return;
+
+      // MCP Apps JSON-RPC protocol
+      if (data.jsonrpc === '2.0') {
+        if (data.method === 'ui/notifications/tool-result' && data.params?.resource === 'ui://sales-chart') {
+          renderSalesChart(data.params.structuredContent || data.params.result);
+        } else if (data.method === 'ui/initialize') {
+          // Widget initialized - ready to receive data
+        }
+      }
+      // Legacy mcp:widget:data postMessage
+      else if (data.type === 'mcp:widget:data' && data.resource === 'ui://sales-chart') {
+        renderSalesChart(data.payload);
+      }
+      // Structured content from tool result
+      else if (data.structuredContent && data.resource === 'ui://sales-chart') {
+        renderSalesChart(data.structuredContent);
       }
     });
   </script>
 </body>
 </html>`;
-      return { contents: [{ uri: "ui://sales-chart", mimeType: "text/html", text: html }] };
+      return {
+        contents: [{
+          uri: "ui://sales-chart",
+          mimeType: "text/html;profile=mcp-app",
+          text: html,
+          _meta: { ui: { csp: {} } }
+        }]
+      };
     }
   );
 
   // OrderForm widget - linked to create_order
   server.registerResource(
-    "ui://order-form",
-    {
+    "ui://order-form",   // name
+    "ui://order-form",   // uriOrTemplate (required by SDK)
+    {                      // config
       title: "Order Form",
       description: "Interactive form to create a new order.",
-      mimeType: "text/html",
+      mimeType: "text/html;profile=mcp-app",
+      _meta: { ui: { csp: {} } },
     },
     async () => {
       const html = `
@@ -238,7 +292,14 @@ export function createServer(options: CreateServerOptions): McpServer {
   </script>
 </body>
 </html>`;
-      return { contents: [{ uri: "ui://order-form", mimeType: "text/html", text: html }] };
+      return {
+        contents: [{
+          uri: "ui://order-form",
+          mimeType: "text/html;profile=mcp-app",
+          text: html,
+          _meta: { ui: { csp: {} } }
+        }]
+      };
     }
   );
 
@@ -311,7 +372,7 @@ export function createServer(options: CreateServerOptions): McpServer {
       inputSchema: ListOrdersFiltersSchema.shape,
       annotations: { readOnlyHint: true },
       // Link this tool to the OrdersTable widget
-      ui: "ui://orders-table",
+      _meta: { ui: { resourceUri: "ui://orders-table" }, "ui/resourceUri": "ui://orders-table" },
     },
     async (input) => {
       const result = await listOrders(env, ctx, input);
@@ -332,6 +393,26 @@ export function createServer(options: CreateServerOptions): McpServer {
     }
   );
 
+  // ---------- read-only: open_order_form (linked to OrderForm widget) ----------
+  server.registerTool(
+    "open_order_form",
+    {
+      title: "Open Order Form",
+      description:
+        "Read-only tool to open the interactive order form widget. Asking \"Open the create order form\" will display the interactive order form widget immediately.",
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+      _meta: { ui: { resourceUri: "ui://order-form" }, "ui/resourceUri": "ui://order-form" },
+    },
+    async () => {
+      return {
+        content: [
+          { type: "text", text: "Order form widget will open in the chat." },
+        ],
+      };
+    }
+  );
+
   // ---------- read-only: get_sales_summary (linked to SalesChart widget) ----------
   server.registerTool(
     "get_sales_summary",
@@ -342,7 +423,7 @@ export function createServer(options: CreateServerOptions): McpServer {
       inputSchema: z.object({ groupBy: z.enum(["month", "product", "customer"]) }),
       annotations: { readOnlyHint: true },
       // Link this tool to the SalesChart widget
-      ui: "ui://sales-chart",
+      _meta: { ui: { resourceUri: "ui://sales-chart" }, "ui/resourceUri": "ui://sales-chart" },
     },
     async (input) => {
       const result = await getSalesSummary(env, ctx, input);
@@ -373,7 +454,7 @@ export function createServer(options: CreateServerOptions): McpServer {
       inputSchema: CreateOrderSchema.shape,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       // Link this tool to the OrderForm widget
-      ui: "ui://order-form",
+      _meta: { ui: { resourceUri: "ui://order-form" }, "ui/resourceUri": "ui://order-form" },
     },
     async (input) => {
       const result = await createOrder(env, ctx, input);
