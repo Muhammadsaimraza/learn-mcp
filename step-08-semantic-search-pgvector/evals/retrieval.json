@@ -1,0 +1,86 @@
+[
+  {
+    "orgId": "org-company-a",
+    "question": "What discount percentage is allowed for new customers without manager approval?",
+    "expectedDocumentId": "discount-policy",
+    "expectedLine": 1,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-a",
+    "question": "What is the return policy for opened items?",
+    "expectedDocumentId": "return-policy",
+    "expectedLine": 2,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-a",
+    "question": "What is the standard payment term from invoice date?",
+    "expectedDocumentId": "credit-terms",
+    "expectedLine": 1,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-a",
+    "question": "What early payment discount is offered for payment within 10 days?",
+    "expectedDocumentId": "credit-terms",
+    "expectedLine": 2,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-a",
+    "question": "What volume discount applies for orders over $10,000?",
+    "expectedDocumentId": "discount-policy",
+    "expectedLine": 4,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-a",
+    "question": "What is our travel reimbursement policy for international flights?",
+    "expectedDocumentId": "",
+    "expectedLine": -1,
+    "shouldAbstain": true
+  },
+  {
+    "orgId": "org-company-b",
+    "question": "What discount percentage is allowed for new customers without manager approval?",
+    "expectedDocumentId": "discount-policy",
+    "expectedLine": 1,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-b",
+    "question": "What is the return policy for opened items?",
+    "expectedDocumentId": "return-policy",
+    "expectedLine": 2,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-b",
+    "question": "What is the standard payment term from invoice date?",
+    "expectedDocumentId": "credit-terms",
+    "expectedLine": 1,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-b",
+    "question": "What volume discount applies for orders over $100,000?",
+    "expectedDocumentId": "discount-policy",
+    "expectedLine": 4,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-b",
+    "question": "What happens when a payment is late?",
+    "expectedDocumentId": "credit-terms",
+    "expectedLine": 5,
+    "shouldAbstain": false
+  },
+  {
+    "orgId": "org-company-b",
+    "question": "What is our travel reimbursement policy for international flights?",
+    "expectedDocumentId": "",
+    "expectedLine": -1,
+    "shouldAbstain": true
+  }
+]
