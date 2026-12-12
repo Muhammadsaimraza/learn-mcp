@@ -1,5 +1,5 @@
 import { Client } from "pg";
-const url = "postgresql://learn_mcp_connector:rls-matrix-test-password-2026@ep-withered-wave-bdxalg4s-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+const url = "";
 const client = new Client({ connectionString: url, ssl: { rejectUnauthorized: true } });
 try {
   await client.connect();
