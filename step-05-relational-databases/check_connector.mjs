@@ -1,5 +1,5 @@
 import { Client } from "pg";
-const url = "postgresql://neondb_owner:npg_2j7SloBxiLCs@ep-withered-wave-bdxalg4s-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+const url = "";
 const client = new Client({ connectionString: url, ssl: { rejectUnauthorized: true } });
 await client.connect();
 try {
