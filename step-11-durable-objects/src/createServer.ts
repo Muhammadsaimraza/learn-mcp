@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+﻿import type { Client } from "pg";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { ListOrdersFiltersSchema, listOrders } from "./orderTools.js";
@@ -398,16 +398,8 @@ export function createServer(options: CreateServerOptions): McpServer {
       return {
         content: [
           { type: "text", text: JSON.stringify(result, null, 2) },
-          // Structured content for the widget
-          {
-            type: "resource",
-            resource: {
-              uri: "ui://orders-table",
-              mimeType: "application/json",
-              text: JSON.stringify(result),
-            },
-          },
         ],
+        structuredContent: result as Record<string, unknown>,
       };
     }
   );
@@ -449,16 +441,8 @@ export function createServer(options: CreateServerOptions): McpServer {
       return {
         content: [
           { type: "text", text: JSON.stringify(result, null, 2) },
-          // Structured content for the widget
-          {
-            type: "resource",
-            resource: {
-              uri: "ui://sales-chart",
-              mimeType: "application/json",
-              text: JSON.stringify(result),
-            },
-          },
         ],
+        structuredContent: result as Record<string, unknown>,
       };
     }
   );
@@ -601,8 +585,8 @@ export function createServer(options: CreateServerOptions): McpServer {
     async ({ question }) => {
       const connectionString =
         ctx.tier === "enterprise"
-          ? (env?.HYPERDRIVE_ENTERPRISE?.connectionString ?? process.env.ENTERPRISE_DATABASE_URL ?? process.env.DATABASE_URL)
-          : (env?.HYPERDRIVE?.connectionString ?? process.env.DATABASE_URL);
+          ? (process.env.ENTERPRISE_DATABASE_URL ?? process.env.DATABASE_URL ?? env?.HYPERDRIVE_ENTERPRISE?.connectionString)
+          : (process.env.DATABASE_URL ?? env?.HYPERDRIVE?.connectionString);
 
       const { searchSalesPolicy } = await import("./searchTools.js");
       return searchSalesPolicy({ question }, ctx, connectionString);
@@ -624,8 +608,8 @@ export function createServer(options: CreateServerOptions): McpServer {
     async ({ query }) => {
       const connectionString =
         ctx.tier === "enterprise"
-          ? (env?.HYPERDRIVE_ENTERPRISE?.connectionString ?? process.env.ENTERPRISE_DATABASE_URL ?? process.env.DATABASE_URL)
-          : (env?.HYPERDRIVE?.connectionString ?? process.env.DATABASE_URL);
+          ? (process.env.ENTERPRISE_DATABASE_URL ?? process.env.DATABASE_URL ?? env?.HYPERDRIVE_ENTERPRISE?.connectionString)
+          : (process.env.DATABASE_URL ?? env?.HYPERDRIVE?.connectionString);
 
       const { runFindProducts } = await import("./searchTools.js");
       return runFindProducts({ query }, ctx, connectionString, env);
@@ -653,8 +637,8 @@ export function createServer(options: CreateServerOptions): McpServer {
 
       const connectionString =
         ctx.tier === "enterprise"
-          ? (env?.HYPERDRIVE_ENTERPRISE?.connectionString ?? process.env.ENTERPRISE_DATABASE_URL ?? process.env.DATABASE_URL)
-          : (env?.HYPERDRIVE?.connectionString ?? process.env.DATABASE_URL);
+          ? (process.env.ENTERPRISE_DATABASE_URL ?? process.env.DATABASE_URL ?? env?.HYPERDRIVE_ENTERPRISE?.connectionString)
+          : (process.env.DATABASE_URL ?? env?.HYPERDRIVE?.connectionString);
 
       const { runAddPolicyDocument } = await import("./searchTools.js");
       return runAddPolicyDocument({ document_id, title, content }, ctx, connectionString);
@@ -667,7 +651,7 @@ export function createServer(options: CreateServerOptions): McpServer {
 
   // ---------- read-only: skills/list ----------
   server.registerTool(
-    "skills/list",
+    "skills_list",
     {
       title: "List Available Skills",
       description:
@@ -701,7 +685,7 @@ export function createServer(options: CreateServerOptions): McpServer {
 
   // ---------- read-only: skills/get ----------
   server.registerTool(
-    "skills/get",
+    "skills_get",
     {
       title: "Get Skill Details",
       description:
@@ -1051,3 +1035,4 @@ Use the monthly-sales-review skill to work within this company's playbook settin
 
   return server;
 }
+

@@ -8,7 +8,7 @@
     "deploy": "wrangler deploy",
     "typecheck": "wrangler types && tsc",
     "test": "vitest run",
-    "build:widgets": "esbuild src/widgets/index.tsx --bundle --platform=worker --target=es2022 --packages=external --inject:src/inject-react.js --outfile=dist/widgets.js",
+    "build:widgets": "esbuild src/widgets/index.tsx --bundle --platform=browser --target=es2022 --packages=external --inject:src/inject-react.js --outfile=dist/widgets.js",
     "build": "npm run build:widgets",
     "migrate": "tsx src/runMigrations.ts",
     "db:migrate:all": "tsx src/runAllMigrations.ts",
@@ -17,6 +17,7 @@
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/server": "^2.4.0",
+    "@neondatabase/serverless": "^1.2.2",
     "agents": "^0.34.1",
     "better-auth": "^1.7.29",
     "pg": "^8.23.1",
