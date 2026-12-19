@@ -3,7 +3,7 @@
 
 -- 1. Create the imports table scoped by org_id
 CREATE TABLE IF NOT EXISTS imports (
-  id TEXT PRIMARY KEY DEFAULT random_uuid(),
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id TEXT NOT NULL,
   user_id TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'processing', 'completed', 'refused')),

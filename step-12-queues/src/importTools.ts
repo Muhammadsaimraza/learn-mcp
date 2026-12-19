@@ -99,8 +99,8 @@ export async function bulkImportOrders(
 
   await forTenant(env, ctx, async (client) => {
     await client.query(
-      `INSERT INTO imports (org_id, user_id, status, total_rows, rows_done, rows_failed, import_id)
-       VALUES ($1, $2, 'queued', $3, 0, 0, $4)`,
+      `INSERT INTO imports (org_id, user_id, status, total_rows, rows_done, rows_failed, import_id, row_number)
+       VALUES ($1, $2, 'queued', $3, 0, 0, $4, 0)`,
       [cleanOrgId, ctx.userId, rows.length, importId]
     );
   });
@@ -174,7 +174,7 @@ export async function getImportStatus(
     }>(
       `SELECT id, status, total_rows, rows_done, rows_failed, failures, refusal_reason
        FROM imports
-       WHERE org_id = $1 AND id = $2`,
+       WHERE org_id = $1 AND import_id = $2`,
       [cleanOrgId, input.importId]
     );
     return { rows: res.rows };

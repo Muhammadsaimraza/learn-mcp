@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "learn-mcp-step-12",
   "main": "src/index.ts",
@@ -37,11 +37,21 @@
   "observability": {
     "enabled": true
   },
-  "queue": {
-    "order-imports": {
-      "max_batch_size": 10,
-      "max_retries": 3,
-      "dead_letter_queue": "order-imports-dlq"
-    }
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS_QUEUE",
+        "queue": "order-imports"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "order-imports",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "order-imports-dlq"
+      }
+    ]
   }
 }

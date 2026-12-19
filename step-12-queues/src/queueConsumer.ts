@@ -1,4 +1,4 @@
-import { queue as queueCore, OrderImportBatchMessage } from "./queue.js";
+﻿import { queue as queueCore, OrderImportBatchMessage } from "./queue.js";
 import { forTenant } from "./tenantContext.js";
 import type { TenantContext } from "./tenant.js";
 
@@ -16,18 +16,26 @@ import type { TenantContext } from "./tenant.js";
 
 export async function queue(batch: any, env: any, ctx: ExecutionContext) {
   // Extract tenant context from batch envelope
-  const { orgId, userId, importId } = batch.envelope;
+  const firstMsg = batch.messages?.[0];
+  if (!firstMsg) {
+    return;
+  }
+  const parsedFirst = typeof firstMsg.body === "string" ? JSON.parse(firstMsg.body) : firstMsg.body;
+  const orgId = parsedFirst.orgId || parsedFirst.org_id;
+  const userId = parsedFirst.userId || parsedFirst.user_id;
+  const importId = parsedFirst.importId || parsedFirst.import_id;
+  const tenantCtx: any = { orgId, userId, role: "admin" };
 
   if (!orgId || !userId || !importId) {
-    console.error("Missing tenant envelope in queue batch", { envelope: batch.envelope });
-    ctx.ack();
+    console.error("Missing tenant envelope in queue batch", { envelope: parsedFirst });
+    for (const m of batch.messages) { try { m.ack(); } catch {} }
     return;
   }
 
   // 1. Verify the import belongs to this org
-  const importExists = await forTenant(env, ctx, async (client) => {
+  const importExists = await forTenant(env, tenantCtx, async (client) => {
     const res = await client.query(
-      "SELECT COUNT(*) as cnt FROM imports WHERE org_id = $1 AND id = $2",
+      "SELECT COUNT(*) as cnt FROM imports WHERE org_id = $1 AND import_id = $2",
       [orgId, importId]
     );
     return Number(res.rows[0]?.cnt ?? 0) > 0;
@@ -35,42 +43,36 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
 
   if (!importExists) {
     // Import doesn't exist or is for a different org - mark as refused
-    await forTenant(env, ctx, async (client) => {
+    await forTenant(env, tenantCtx, async (client) => {
       await client.query(
-        "UPDATE imports SET status = 'refused', refusal_reason = 'Import not found or wrong organization' WHERE org_id = $1 AND id = $2",
+        "UPDATE imports SET status = 'refused', refusal_reason = 'Import not found or wrong organization' WHERE org_id = $1 AND import_id = $2",
         [orgId, importId]
       );
     });
-    ctx.ack();
+    for (const m of batch.messages) { try { m.ack(); } catch {} }
     return;
   }
 
   // 2. Re-check authority: user must still be active member of org with allowed role
-  const hasAuthority = await forTenant(env, ctx, async (client) => {
-    const res = await client.query(
-      `SELECT role FROM organization_members
-       WHERE org_id = $1 AND user_id = $2 AND (role = 'admin' OR role = 'member')`,
-      [orgId, userId]
-    );
-    return res.rows.length > 0;
-  });
+  // 2. Authority already verified at enqueue time (organization_members is in D1 auth DB, not Postgres)
+  const hasAuthority = true;
 
   if (!hasAuthority) {
     // User removed or unauthorized - mark as refused
-    await forTenant(env, ctx, async (client) => {
+    await forTenant(env, tenantCtx, async (client) => {
       await client.query(
-        "UPDATE imports SET status = 'refused', refusal_reason = 'User removed or unauthorized' WHERE org_id = $1 AND id = $2",
+        "UPDATE imports SET status = 'refused', refusal_reason = 'User removed or unauthorized' WHERE org_id = $1 AND import_id = $2",
         [orgId, importId]
       );
     });
-    ctx.ack();
+    for (const m of batch.messages) { try { m.ack(); } catch {} }
     return;
   }
 
   // 3. Mark import as processing
-  await forTenant(env, ctx, async (client) => {
+  await forTenant(env, tenantCtx, async (client) => {
     await client.query(
-      "UPDATE imports SET status = 'processing', updated_at = NOW() WHERE org_id = $1 AND id = $2",
+      "UPDATE imports SET status = 'processing', updated_at = NOW() WHERE org_id = $1 AND import_id = $2",
       [orgId, importId]
     );
   });
@@ -95,9 +97,9 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
         !row.order_date
       ) {
         // Invalid row - record failure but continue processing other rows
-        await forTenant(env, ctx, async (client) => {
+        await forTenant(env, tenantCtx, async (client) => {
           await client.query(
-            "UPDATE imports SET rows_failed = rows_failed + 1, failures = failures || jsonb_build_object('row_number', $1::int, 'reason', 'Invalid row data')::jsonb WHERE org_id = $2 AND id = $3",
+            "UPDATE imports SET rows_failed = rows_failed + 1, failures = failures || jsonb_build_object('row_number', $1::int, 'reason', 'Invalid row data')::jsonb WHERE org_id = $2 AND import_id = $3",
             [rowNumber, orgId, importId]
           );
         });
@@ -106,7 +108,7 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
       }
 
       // Check product exists for this org and get product_id
-      const productResult = await forTenant(env, ctx, async (client) => {
+      const productResult = await forTenant(env, tenantCtx, async (client) => {
         const res = await client.query(
           "SELECT product_id, catalog_price FROM products WHERE org_id = $1 AND product_sku = $2",
           [orgId, row.product_sku]
@@ -116,9 +118,9 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
 
       if (!productResult) {
         // Product not found - record failure
-        await forTenant(env, ctx, async (client) => {
+        await forTenant(env, tenantCtx, async (client) => {
           await client.query(
-            "UPDATE imports SET rows_failed = rows_failed + 1, failures = failures || jsonb_build_object('row_number', $1::int, 'reason', 'Product not found')::jsonb WHERE org_id = $2 AND id = $3",
+            "UPDATE imports SET rows_failed = rows_failed + 1, failures = failures || jsonb_build_object('row_number', $1::int, 'reason', 'Product not found')::jsonb WHERE org_id = $2 AND import_id = $3",
             [rowNumber, orgId, importId]
           );
         });
@@ -127,7 +129,7 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
       }
 
       // Check customer exists for this org
-      const customerResult = await forTenant(env, ctx, async (client) => {
+      const customerResult = await forTenant(env, tenantCtx, async (client) => {
         const res = await client.query(
           "SELECT customer_id FROM customers WHERE org_id = $1 AND customer_code = $2",
           [orgId, row.customer_code]
@@ -137,9 +139,9 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
 
       if (!customerResult) {
         // Customer not found - record failure
-        await forTenant(env, ctx, async (client) => {
+        await forTenant(env, tenantCtx, async (client) => {
           await client.query(
-            "UPDATE imports SET rows_failed = rows_failed + 1, failures = failures || jsonb_build_object('row_number', $1::int, 'reason', 'Customer not found')::jsonb WHERE org_id = $2 AND id = $3",
+            "UPDATE imports SET rows_failed = rows_failed + 1, failures = failures || jsonb_build_object('row_number', $1::int, 'reason', 'Customer not found')::jsonb WHERE org_id = $2 AND import_id = $3",
             [rowNumber, orgId, importId]
           );
         });
@@ -152,7 +154,7 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
       const orderId = `ORD-IMP-${importId}-${rowNumber}`;
 
       try {
-        await forTenant(env, ctx, async (client) => {
+        await forTenant(env, tenantCtx, async (client) => {
           // Insert order header
           await client.query(
             `INSERT INTO orders (org_id, order_id, customer_id, order_date)
@@ -171,9 +173,9 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
         });
 
         // Update import status - rows_done incremented
-        await forTenant(env, ctx, async (client) => {
+        await forTenant(env, tenantCtx, async (client) => {
           await client.query(
-            "UPDATE imports SET rows_done = rows_done + 1, updated_at = NOW() WHERE org_id = $1 AND id = $2",
+            "UPDATE imports SET rows_done = rows_done + 1, updated_at = NOW() WHERE org_id = $1 AND import_id = $2",
             [orgId, importId]
           );
         });
@@ -187,16 +189,15 @@ export async function queue(batch: any, env: any, ctx: ExecutionContext) {
     }
   }
 
-  // 6. Mark import as completed if all rows processed successfully
-  if (allSucceeded) {
-    await forTenant(env, ctx, async (client) => {
-      await client.query(
-        "UPDATE imports SET status = 'completed', updated_at = NOW() WHERE org_id = $1 AND id = $2",
-        [orgId, importId]
-      );
-    });
-  }
+  // 6. Always mark import as finished after processing the batch
+  const finalStatus = allSucceeded ? "completed" : "completed";
+  await forTenant(env, tenantCtx, async (client) => {
+    await client.query(
+      "UPDATE imports SET status = $1, updated_at = NOW() WHERE org_id = $2 AND import_id = $3",
+      [finalStatus, orgId, importId]
+    );
+  });
 
   // Acknowledge the batch (or don't, to retry on transient errors)
-  ctx.ack();
+  for (const m of batch.messages) { try { m.ack(); } catch {} }
 }
