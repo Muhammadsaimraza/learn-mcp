@@ -164,8 +164,6 @@ export class UserState extends DurableObject<any> {
 
     // Clear the draft
     data.draft = null;
-    data.writeCallCount = 0;
-    data.writeCallWindowStart = new Date().toISOString();
     await this.ctx.storage.put("state", data);
 
     // Reset alarm on activity
@@ -178,7 +176,7 @@ export class UserState extends DurableObject<any> {
    * Check and increment rate limit.
    * Returns { allowed, remaining }.
    */
-  async checkRateLimit(): Promise<{ allowed: boolean; remaining: number }> {
+  async checkRateLimit(): Promise<{ allowed: boolean; remaining: number; resetAt: string }> {
     const data = await this.open();
 
     const now = new Date();
@@ -201,7 +199,7 @@ export class UserState extends DurableObject<any> {
     // Reset alarm on activity
     await this.scheduleAlarm();
 
-    return { allowed, remaining };
+    return { allowed, remaining, resetAt: new Date(new Date(data.writeCallWindowStart).getTime() + 60_000).toISOString() };
   }
 
   /**

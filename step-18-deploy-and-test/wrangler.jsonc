@@ -1,0 +1,287 @@
+﻿{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-18",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "ENVIRONMENT": "default"
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "40307e23261c425095e8b78f1262829d"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "10b208e149d2465ca5fed728ada47a29"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "learn_mcp_step_07_auth",
+      "database_name": "learn_mcp_step_07_auth",
+      "database_id": "2aaa645a-0044-4c82-a625-c79a97166b61",
+      "remote": true
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_KV",
+      "id": "cdb298f349f04641976bb9ca18a056eb",
+      "remote": true
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "queues": {
+    "producers": [
+      {
+        "binding": "DOMAIN_EVENTS_QUEUE",
+        "queue": "domain-events-step-18"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "domain-events-step-18",
+        "max_batch_size": 10,
+        "max_retries": 3,
+        "dead_letter_queue": "domain-events-step-18-dlq"
+      }
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "UserState"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "SALES_REPORT_WORKFLOW_STEP_18",
+      "binding": "SALES_REPORT_WORKFLOW",
+      "class_name": "GenerateSalesReportWorkflow"
+    }
+  ],
+  "env": {
+    "dev": {
+      "name": "learn-mcp-step-18-dev",
+      "vars": {
+        "ENVIRONMENT": "dev"
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "40307e23261c425095e8b78f1262829d"
+        },
+        {
+          "binding": "HYPERDRIVE_ENTERPRISE",
+          "id": "10b208e149d2465ca5fed728ada47a29"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "learn_mcp_step_07_auth",
+          "database_name": "learn_mcp_step_07_auth",
+          "database_id": "2aaa645a-0044-4c82-a625-c79a97166b61",
+          "remote": true
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "TENANT_KV",
+          "id": "cdb298f349f04641976bb9ca18a056eb",
+          "remote": true
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "queues": {
+        "producers": [
+          {
+            "binding": "DOMAIN_EVENTS_QUEUE",
+            "queue": "domain-events-step-18-dev"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "domain-events-step-18-dev",
+            "max_batch_size": 10,
+            "max_retries": 3,
+            "dead_letter_queue": "domain-events-step-18-dlq"
+          }
+        ]
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "SALES_REPORT_WORKFLOW_STEP_18_DEV",
+          "binding": "SALES_REPORT_WORKFLOW",
+          "class_name": "GenerateSalesReportWorkflow"
+        }
+      ]
+    },
+    "staging": {
+      "name": "learn-mcp-step-18-staging",
+      "vars": {
+        "ENVIRONMENT": "staging"
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "40307e23261c425095e8b78f1262829d"
+        },
+        {
+          "binding": "HYPERDRIVE_ENTERPRISE",
+          "id": "10b208e149d2465ca5fed728ada47a29"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "learn_mcp_step_07_auth",
+          "database_name": "learn_mcp_step_07_auth",
+          "database_id": "2aaa645a-0044-4c82-a625-c79a97166b61",
+          "remote": true
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "TENANT_KV",
+          "id": "cdb298f349f04641976bb9ca18a056eb",
+          "remote": true
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "queues": {
+        "producers": [
+          {
+            "binding": "DOMAIN_EVENTS_QUEUE",
+            "queue": "domain-events-step-18"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "domain-events-step-18",
+            "max_batch_size": 10,
+            "max_retries": 3,
+            "dead_letter_queue": "domain-events-step-18-dlq"
+          }
+        ]
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "SALES_REPORT_WORKFLOW_STEP_18_STAGING",
+          "binding": "SALES_REPORT_WORKFLOW",
+          "class_name": "GenerateSalesReportWorkflow"
+        }
+      ]
+    },
+    "production": {
+      "name": "learn-mcp-step-18-prod",
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "40307e23261c425095e8b78f1262829d"
+        },
+        {
+          "binding": "HYPERDRIVE_ENTERPRISE",
+          "id": "10b208e149d2465ca5fed728ada47a29"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "learn_mcp_step_07_auth",
+          "database_name": "learn_mcp_step_07_auth",
+          "database_id": "2aaa645a-0044-4c82-a625-c79a97166b61",
+          "remote": true
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "TENANT_KV",
+          "id": "cdb298f349f04641976bb9ca18a056eb",
+          "remote": true
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "queues": {
+        "producers": [
+          {
+            "binding": "DOMAIN_EVENTS_QUEUE",
+            "queue": "domain-events-step-18-prod"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "domain-events-step-18-prod",
+            "max_batch_size": 10,
+            "max_retries": 3,
+            "dead_letter_queue": "domain-events-step-18-dlq"
+          }
+        ]
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "SALES_REPORT_WORKFLOW_STEP_18_PROD",
+          "binding": "SALES_REPORT_WORKFLOW",
+          "class_name": "GenerateSalesReportWorkflow"
+        }
+      ]
+    }
+  }
+}
+

@@ -1,0 +1,24 @@
+# Copy this file to .dev.vars and fill in your values
+# NEVER commit .dev.vars to git
+
+# Connection strings (use your own credentials)
+DATABASE_URL=postgresql://user:password@host:port/database?sslmode=require
+
+# Better Auth secret (16+ chars)
+BETTER_AUTH_SECRET=your_better_auth_secret_here
+
+# Hyperdrive connection strings
+HYPERDRIVE=postgresql://user:password@host:port/database?sslmode=require
+HYPERDRIVE_ENTERPRISE=postgresql://user:password@host:port/database?sslmode=require
+
+# Request state HMAC secret (16+ chars)
+REQUEST_STATE_HMAC_SECRET=your_request_state_hmac_secret_here
+
+# Stripe keys (test mode placeholders)
+STRIPE_SECRET_KEY=your_stripe_secret_key_here
+STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret_here
+STRIPE_PRICE_PRO=price_pro_placeholder
+STRIPE_PRICE_TEAM=price_team_placeholder
+
+# Other dev settings
+USER_STATE=dev-only-stockroom-user-state-secret-change-in-prod

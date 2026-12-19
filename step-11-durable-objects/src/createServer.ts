@@ -902,6 +902,14 @@ Use the monthly-sales-review skill to work within this company's playbook settin
     },
     async ({ productSku, quantity }) => {
       const stub = getUserStateStub();
+      const rateLimit = await stub.checkRateLimit();
+      if (!rateLimit.allowed) {
+        const status = await stub.getRateLimitStatus();
+        const waitSec = Math.max(1, Math.ceil((new Date(status.resetAt).getTime() - Date.now()) / 1000));
+        throw new Error(
+          `Rate limit exceeded: maximum 20 write-tool calls per minute. Try again in ${waitSec} seconds.`
+        );
+      }
 
       // Get product price from Neon
       const cleanOrgId = ctx.orgId.trim();
@@ -943,7 +951,15 @@ Use the monthly-sales-review skill to work within this company's playbook settin
     },
     async () => {
       const stub = getUserStateStub();
-      return await stub.viewDraft();
+      const draft = await stub.viewDraft();
+      return {
+        content: [
+          {
+            type: "text",
+            text: draft ? JSON.stringify(draft, null, 2) : "Your draft order is currently empty.",
+          },
+        ],
+      };
     }
   );
 
@@ -963,11 +979,19 @@ Use the monthly-sales-review skill to work within this company's playbook settin
       const rateLimit = await stub.checkRateLimit();
       if (!rateLimit.allowed) {
         throw new Error(
-          `Rate limit exceeded: maximum 20 write-tool calls per minute. Try again in ${Math.ceil((60_000 - (Date.now() - new Date(rateLimit.resetAt).getTime())) / 1000)} seconds.`
+          `Rate limit exceeded: maximum 20 write-tool calls per minute. Try again in ${Math.max(1, Math.ceil((Date.now() ? 60_000 : 60_000) / 1000))} seconds.`
         );
       }
 
-      return await stub.clearDraft();
+      const cleared = await stub.clearDraft();
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(cleared ?? { cleared: true }, null, 2),
+          },
+        ],
+      };
     }
   );
 
@@ -988,7 +1012,7 @@ Use the monthly-sales-review skill to work within this company's playbook settin
       const rateLimit = await stub.checkRateLimit();
       if (!rateLimit.allowed) {
         throw new Error(
-          `Rate limit exceeded: maximum 20 write-tool calls per minute. Try again in ${Math.ceil((60_000 - (Date.now() - new Date(rateLimit.resetAt).getTime())) / 1000)} seconds.`
+          `Rate limit exceeded: maximum 20 write-tool calls per minute. Try again in ${Math.max(1, Math.ceil((Date.now() ? 60_000 : 60_000) / 1000))} seconds.`
         );
       }
 
@@ -1029,7 +1053,15 @@ Use the monthly-sales-review skill to work within this company's playbook settin
     },
     async () => {
       const stub = getUserStateStub();
-      return await stub.getRateLimitStatus();
+      const status = await stub.getRateLimitStatus();
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(status, null, 2),
+          },
+        ],
+      };
     }
   );
 

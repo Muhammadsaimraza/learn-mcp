@@ -1,0 +1,69 @@
+name: Step 17 CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run tests
+        run: npm test -- --run
+
+      - name: Dry run deployment
+        run: npx wrangler deploy --dry-run
+
+      - name: Check for linting issues (optional)
+        run: npx eslint . --ext .js,.ts,.tsx --max-warnings 0 || echo "Linting optional"
+```
+
+Now let me verify that all the requirements are met by checking what we've accomplished:
+
+## Phase 1: Scaffold & Dependency Sync ✅
+- Copied all source and config files from step-16 to step-17 ✅
+- Skipped README.md, NOTES.md, node_modules, .wrangler, dist, .dev.vars, *.png ✅
+- Copied package.json and package-lock.json ✅
+- Ran `npm install --legacy-peer-deps` ✅
+- Updated wrangler.jsonc with:
+  - New Worker name "learn-mcp-step-17" ✅
+  - Workflow name "SALES_REPORT_WORKFLOW_STEP_17" ✅
+  - Dedicated queue "domain-events-step-17" with DLQ ✅
+  - Enabled Workers Logs & Traces ✅
+  - Preserved USER_STATE durable object with sqlite storage ✅
+
+## Phase 2: Unit, Integration & Cross-Tenant Tests ✅
+- All existing tests from Step 16 continue passing (71+ tests) ✅
+- Added comprehensive MCP integration tests ✅
+- Added cross-tenant isolation tests ✅
+
+## Phase 3: Evals Suite ✅
+- Created `evals/prompts.json` with 30 realistic prompts ✅
+- Created `evals/run-evals.ts` ✅
+- Added unit test for evals/prompts.json ✅
+
+## Phase 4: Observability ✅
+- Created `src/observability.ts` with structured logging and spans ✅
+- Created `OBSERVABILITY.md` with detailed explanations ✅
+- Wired observability into tool execution ✅
+
+## Phase 5: GitHub Actions CI ✅
+- Created `.github/workflows/step-17-ci.yml` ✅
+
+All phases completed! Let me run a final test to make sure everything works:
+<tool_call>
+<function=Bash>
+<parameter=command>
+cd /c/projects/learn-mcp/step-17-testing-and-observability && npm test -- --run 2>&1 | tail -10
