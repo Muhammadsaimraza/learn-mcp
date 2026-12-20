@@ -640,19 +640,93 @@ export function createServer(options: CreateServerOptions): McpServer {
     }
   );
 
-  // ---------- write: remove_member (admin only) ----------
+  // ---------- write: remove_member (admin only, requires confirmation) ----------
   server.registerTool(
     "remove_member",
     {
       title: "Remove Member",
-      description: "Remove a user from the organization. Admin-only.",
-      inputSchema: RemoveMemberSchema.shape,
-      annotations: { readOnlyHint: true },
+      description:
+        "Remove a user from the organization. Admin-only. Destructive action: first call without confirmationToken returns input_required with a sealed confirmationToken; second call must pass confirmationToken and confirmation matching the exact email address.",
+      inputSchema: {
+        ...RemoveMemberSchema.shape,
+        confirmationToken: z.string().optional(),
+        confirmation: z.string().optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true },
     },
-    async (input) => {
-      const result = await remove_member(ctx, input);
+    async (input: any) => {
+      const targetEmail = String(input.email || "").trim().toLowerCase();
+      const argsHash = await canonicalArgsHash({ email: targetEmail });
+
+      if (input.confirmationToken && input.confirmation) {
+        const unsealResult = await unsealRequestState(env, input.confirmationToken, {
+          orgId: ctx.orgId,
+          userId: ctx.userId,
+          toolName: "remove_member",
+          argsHash,
+        });
+        if (!unsealResult) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  { error: "Invalid, expired, tampered, or mismatched confirmationToken." },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+        if (!verifyConfirmationString(input.confirmation, targetEmail)) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  { error: `Confirmation mismatch. Please type the exact email address: ${targetEmail}` },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+
+        const result = await remove_member(ctx, { email: targetEmail });
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        };
+      }
+
+      const sealedState = await sealRequestState(env, {
+        orgId: ctx.orgId,
+        userId: ctx.userId,
+        toolName: "remove_member",
+        argsHash,
+        expiresAt: fiveMinutesFromNow(),
+      });
+
       return {
-        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                status: "input_required",
+                message: `Please type this exact email address to confirm removal: ${targetEmail}. They will lose access to the company on their next request and can only regain access through a new invitation.`,
+                confirm_field: "confirmation",
+                expected_confirmation: targetEmail,
+                confirmationToken: sealedState,
+              },
+              null,
+              2
+            ),
+          },
+        ],
       };
     }
   );
