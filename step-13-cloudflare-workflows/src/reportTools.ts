@@ -138,7 +138,7 @@ export async function approve_report(
   }
 
   // Send approval event via the Workflow binding
-  const workflowInstance = await env.SALES_REPORT_WORKFLOW.getInstance(runId);
+  const workflowInstance = await env.SALES_REPORT_WORKFLOW.get(runId);
 
   if (!workflowInstance) {
     throw new Error("Workflow instance not found");

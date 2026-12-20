@@ -3,7 +3,7 @@
 
 -- 1. Create the reports table scoped by org_id
 CREATE TABLE IF NOT EXISTS reports (
-  id TEXT PRIMARY KEY DEFAULT random_uuid(),
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id TEXT NOT NULL,
   user_id TEXT NOT NULL,
   year INTEGER NOT NULL,

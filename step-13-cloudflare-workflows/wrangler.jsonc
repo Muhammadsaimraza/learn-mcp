@@ -39,7 +39,7 @@
   },
   "workflows": [
     {
-      "name": "SALES_REPORT_WORKFLOW",
+      "name": "SALES_REPORT_WORKFLOW_STEP_13",
       "binding": "SALES_REPORT_WORKFLOW",
       "class_name": "GenerateSalesReportWorkflow"
     }
