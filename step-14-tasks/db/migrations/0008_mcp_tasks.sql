@@ -3,7 +3,7 @@
 
 -- 1. Create the mcp_tasks table scoped by org_id
 CREATE TABLE IF NOT EXISTS mcp_tasks (
-  task_id TEXT PRIMARY KEY DEFAULT random_uuid(),
+  task_id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id TEXT NOT NULL,
   user_id TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('working', 'input_required', 'completed', 'failed', 'cancelled')),

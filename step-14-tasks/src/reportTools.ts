@@ -30,7 +30,7 @@ export interface TaskStatusResult {
 
 // Aliases for backward compatibility with Step 13
 export const start_sales_report = generate_sales_report;
-export const get_report_status = generate_sales_report;
+export const get_report_status = get_task_status;
 export const approve_report = generate_sales_report;
 
 // ---------------------------------------------------------------------------
@@ -97,9 +97,9 @@ export { generate_sales_report as create_task };
 export async function get_task_status(
   env: any,
   ctx: TenantContext,
-  params: { taskId: string }
+  params: { taskId?: string; runId?: string; run_id?: string; id?: string }
 ): Promise<TaskStatusResult> {
-  const { taskId } = params;
+  const taskId = params.taskId || params.runId || params.run_id || params.id || "";
   const cleanOrgId = ctx.orgId.trim();
   if (!cleanOrgId) {
     throw new Error("Authenticated orgId is required.");
@@ -160,9 +160,9 @@ export async function get_task_status(
 export async function cancel_task(
   env: any,
   ctx: TenantContext,
-  params: { taskId: string }
+  params: { taskId?: string; runId?: string; run_id?: string; id?: string }
 ): Promise<{ cancelled: true; reason?: string }> {
-  const { taskId } = params;
+  const taskId = params.taskId || params.runId || params.run_id || params.id || "";
   const cleanOrgId = ctx.orgId.trim();
   if (!cleanOrgId) {
     throw new Error("Authenticated orgId is required.");
