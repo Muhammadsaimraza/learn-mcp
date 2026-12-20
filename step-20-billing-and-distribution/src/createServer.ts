@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+﻿import type { Client } from "pg";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { ListOrdersFiltersSchema, listOrders } from "./orderTools.js";
@@ -1122,6 +1122,12 @@ export function createServer(options: CreateServerOptions): McpServer {
         customerId = existing?.stripe_customer_id || null;
       }
 
+      const stripeKey = env?.STRIPE_SECRET_KEY || process.env.STRIPE_SECRET_KEY;
+      if (!stripeKey) {
+        throw new Error("Stripe secret key is not configured.");
+      }
+      const stripe = new Stripe(stripeKey);
+
       // If no Stripe customer yet, create one
       if (!customerId) {
         const customer = await stripe.customers.create({
@@ -1132,11 +1138,10 @@ export function createServer(options: CreateServerOptions): McpServer {
         if (db) {
           await db.prepare(
             `INSERT INTO company_plans (org_id, plan_tier, stripe_customer_id, status, last_event_created, updated_at)
-             VALUES ($1, 'free', $2, 'active', $3, NOW())
+             VALUES (?1, 'free', ?2, 'active', ?3, CURRENT_TIMESTAMP)
              ON CONFLICT (org_id) DO UPDATE SET
-               stripe_customer_id = EXCLUDED.stripe_customer_id`,
-            [ctx.orgId, customerId, Math.floor(Date.now() / 1000)]
-          ).run();
+               stripe_customer_id = EXCLUDED.stripe_customer_id`
+          ).bind(ctx.orgId, customerId, Math.floor(Date.now() / 1000)).run();
         }
       }
 
@@ -1144,10 +1149,10 @@ export function createServer(options: CreateServerOptions): McpServer {
       let priceId: string;
       switch (targetPlan) {
         case "pro":
-          priceId = process.env.STRIPE_PRICE_PRO!;
+          priceId = env?.STRIPE_PRO_PRICE_ID || process.env.STRIPE_PRICE_PRO!;
           break;
         case "team":
-          priceId = process.env.STRIPE_PRICE_TEAM!;
+          priceId = env?.STRIPE_TEAM_PRICE_ID || process.env.STRIPE_PRICE_TEAM!;
           break;
         default:
           throw new Error("Invalid plan tier.");
@@ -1172,7 +1177,7 @@ export function createServer(options: CreateServerOptions): McpServer {
       if (db) {
         await db.prepare(
           `INSERT INTO stripe_checkout_sessions (session_id, org_id, target_plan, created_by_user_id, created_at)
-           VALUES ($1, $2, $3, $4, NOW())
+           VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)
            ON CONFLICT (session_id) DO NOTHING`,
         ).bind(session.id, ctx.orgId, targetPlan, ctx.userId).run();
       }

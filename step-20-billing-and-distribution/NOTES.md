@@ -1,17 +1,78 @@
-https://learn-mcp-step-20.saimraza-mcp.workers.dev/mcp
+# Step 20 — Billing and Distribution Notes
 
-## Billing Architecture Summary
+## Overview
+Implemented and verified Stripe test-mode billing integration for the Stockroom MCP server (`learn-mcp-step-20`) backed by Cloudflare Workers and remote D1 (`learn_mcp_step_07_auth`).
 
-This step implements a complete billing system for the Stockroom sales server. Three plans (`Free`, `Pro`, `Team`) are stored in Neon Postgres with org_id isolation via Row-Level Security (RLS). Per-company usage is counted atomically in a Cloudflare Durable Object (`OrgBillingState`) named from the company ID (`org:<orgId>`). Every metered tool call starts with `checkAndConsumeQuota(orgId, cost)` which serializes increments inside single-threaded DO execution, guaranteeing 20 concurrent calls can never exceed the monthly limit. The `get_my_plan` tool and `PlanUsageWidget` display current plan, usage bar (`used / limit`), remaining calls, and an external Stripe Checkout upgrade link that opens in a new tab — no checkout form inside the chat. Stripe Checkout sessions are created server-side for the signed-in owner/admin, with the session ID recorded in Neon before returning the URL. Webhooks (`checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`) update company plans and sync to the Durable Object, with idempotency enforced via `stripe_processed_events` table. Cost confirmation uses form-mode elicitation for large actions (>10 usage units) and URL-mode elicitation for plan upgrades, never passing card details through the chat.
+## Changes & Fixes Applied
+1. **Cloudflare D1 Billing Schema (`learn_mcp_step_07_auth`)**
+   - Initialized `company_plans`, `stripe_checkout_sessions`, and `stripe_processed_events`.
+   - Recreated `stripe_checkout_sessions` with the columns expected by `src/createServer.ts`: `session_id`, `org_id`, `target_plan`, `created_by_user_id`, and `created_at`.
 
-## Stripe Webhook Security
+2. **Stripe Client & Worker Code (`src/createServer.ts`)**
+   - Initialized `new Stripe(stripeKey)` using `env?.STRIPE_SECRET_KEY || process.env.STRIPE_SECRET_KEY` inside the `upgrade_plan` tool handler.
+   - Mapped price IDs to Cloudflare Worker secrets (`env?.STRIPE_PRO_PRICE_ID` and `env?.STRIPE_TEAM_PRICE_ID`).
+   - Replaced PostgreSQL `NOW()` with SQLite-compatible `CURRENT_TIMESTAMP` and updated D1 query binding to `.bind(...).run()`.
 
-Webhook verification uses HMAC-SHA256 with `STRIPE_WEBHOOK_SECRET`. Invalid/missing signatures return HTTP 400 immediately. Each event ID is checked against `stripe_processed_events` first — if already processed, return 200 OK without re-applying changes. Org_id is resolved exclusively from `stripe_checkout_sessions` (for `checkout.session.completed`) or `company_plans.stripe_subscription_id` / `stripe_customer_id` (for subscription events), NEVER trusting `event.data.object.metadata.orgId`. Out-of-order event protection ignores any event where `event.created < company_plans.last_event_created`. Company plans (`plan_tier`, `status`, `last_event_created`) and `ORG_BILLING` Durable Object state are updated atomically.
+3. **Stripe Sandbox Secrets**
+   - Created a restricted/sandbox test-mode secret key (`mcp-step-20`) with full non-sensitive permissions (142 permissions: 35 read, 107 write).
+   - Synced `STRIPE_SECRET_KEY` and `STRIPE_PRO_PRICE_ID` in Cloudflare Worker secrets using the matching sandbox product/price (`Pro Plan`, `$29.00/mo`).
+   - Redeployed the Worker with `npx wrangler deploy`.
 
-## Personal Reflection
+## Verification Results
 
-**What I learned:** How to build a complete billing system from scratch using Cloudflare Durable Objects for atomic per-company metering, Stripe Checkout for payment outside the chat, and Stripe webhooks for plan synchronization. I also learned the importance of idempotency in webhook handling and how to enforce row-level security in Neon for multi-tenant data isolation.
+### Claude
+- **`get_my_plan`**: Verified active **Free** plan (`0 / 50` monthly calls used, `50` remaining) and returned an external Stripe test-mode upgrade link.
+- **`upgrade_plan` (`pro`)**: Verified live Stripe Checkout test-mode session creation (`cs_test_...`) returning an external payment URL outside the chat with no card details collected in chat.
 
-**What was hard and how I got past it:** The Durable Object concurrency model was initially confusing — understanding that single-threaded execution guarantees atomic counter increments even under 20 concurrent calls required careful reasoning. I got past it by writing the test for 20 concurrent calls and verifying the DO serialization behavior. Another challenge was the Stripe webhook signature verification and event idempotency — making sure the same event couldn't change a plan twice, and that older events arriving after newer ones don't undo the plan state. The key was using the `last_event_created` timestamp to track the newest processed event and rejecting any older events.
+### ChatGPT
+- **`get_my_plan`**: Rendered subscription card showing **Free** plan (`Active`), `0 / 50` monthly API usage (`0` used, `50` remaining), and **Upgrade to Pro** button opening Stripe Checkout outside ChatGPT.
+- **`upgrade_plan` (`pro`)**: Rendered **Stockroom Pro — $29/month** card (`Payment pending`, `Awaiting payment`) with **Complete Pro payment** button opening Stripe Checkout outside ChatGPT.
 
-**What I will learn next:** How to integrate this billing architecture with actual Stripe production accounts and real customer workflows. I also want to learn more about advanced Durable Object patterns like long-running alarms, cross-DO communication, and how to handle edge cases like partial failures during webhook processing. Moving forward, I plan to explore how to combine billing with the Events extension and Queue consumers for a fully integrated system.
+### Usage Limit Note
+- Free plan monthly limit is configured to **50 calls**, tracked and exposed via `get_my_plan`.
+- Plan upgrades remain pending until confirmed by the Stripe webhook (`checkout.session.completed` / subscription events).
+
+## Screenshots Saved
+- `claude-plan-free.png` — Claude `get_my_plan`
+- `claude-upgrade.png` — Claude `upgrade_plan`
+- `chatgpt-plan.png` — ChatGPT `get_my_plan`
+- `chatgpt-upgrade.png` — ChatGPT `upgrade_plan`
+# Step 20 — Billing and Distribution Notes
+
+## Overview
+Implemented and verified Stripe test-mode billing integration for the Stockroom MCP server (`learn-mcp-step-20`) backed by Cloudflare Workers and remote D1 (`learn_mcp_step_07_auth`).
+
+## Changes & Fixes Applied
+1. **Cloudflare D1 Billing Schema (`learn_mcp_step_07_auth`)**
+   - Initialized `company_plans`, `stripe_checkout_sessions`, and `stripe_processed_events`.
+   - Recreated `stripe_checkout_sessions` with the columns expected by `src/createServer.ts`: `session_id`, `org_id`, `target_plan`, `created_by_user_id`, and `created_at`.
+
+2. **Stripe Client & Worker Code (`src/createServer.ts`)**
+   - Initialized `new Stripe(stripeKey)` using `env?.STRIPE_SECRET_KEY || process.env.STRIPE_SECRET_KEY` inside the `upgrade_plan` tool handler.
+   - Mapped price IDs to Cloudflare Worker secrets (`env?.STRIPE_PRO_PRICE_ID` and `env?.STRIPE_TEAM_PRICE_ID`).
+   - Replaced PostgreSQL `NOW()` with SQLite-compatible `CURRENT_TIMESTAMP` and updated D1 query binding to `.bind(...).run()`.
+
+3. **Stripe Sandbox Secrets**
+   - Created a restricted/sandbox test-mode secret key (`mcp-step-20`) with full non-sensitive permissions (142 permissions: 35 read, 107 write).
+   - Synced `STRIPE_SECRET_KEY` and `STRIPE_PRO_PRICE_ID` in Cloudflare Worker secrets using the matching sandbox product/price (`Pro Plan`, `$29.00/mo`).
+   - Redeployed the Worker with `npx wrangler deploy`.
+
+## Verification Results
+
+### Claude
+- **`get_my_plan`**: Verified active **Free** plan (`0 / 50` monthly calls used, `50` remaining) and returned an external Stripe test-mode upgrade link.
+- **`upgrade_plan` (`pro`)**: Verified live Stripe Checkout test-mode session creation (`cs_test_...`) returning an external payment URL outside the chat with no card details collected in chat.
+
+### ChatGPT
+- **`get_my_plan`**: Rendered subscription card showing **Free** plan (`Active`), `0 / 50` monthly API usage (`0` used, `50` remaining), and **Upgrade to Pro** button opening Stripe Checkout outside ChatGPT.
+- **`upgrade_plan` (`pro`)**: Rendered **Stockroom Pro — $29/month** card (`Payment pending`, `Awaiting payment`) with **Complete Pro payment** button opening Stripe Checkout outside ChatGPT.
+
+### Usage Limit Note
+- Free plan monthly limit is configured to **50 calls**, tracked and exposed via `get_my_plan`.
+- Plan upgrades remain pending until confirmed by the Stripe webhook (`checkout.session.completed` / subscription events).
+
+## Screenshots Saved
+- `claude-plan-free.png` — Claude `get_my_plan`
+- `claude-upgrade.png` — Claude `upgrade_plan`
+- `chatgpt-plan.png` — ChatGPT `get_my_plan`
+- `chatgpt-upgrade.png` — ChatGPT `upgrade_plan`
