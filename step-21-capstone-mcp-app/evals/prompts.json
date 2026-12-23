@@ -1,0 +1,411 @@
+{
+  "version": "1.0",
+  "description": "Eval prompts for Step 21 Stockroom Inventory - 45 realistic user prompts mapped to expected tools, widgets, and multi-tenant isolation checks",
+  "prompts": [
+    {
+      "id": "eval-dash-001",
+      "category": "dashboard",
+      "prompt": "How did we do last quarter?",
+      "expectedTool": "get_sales_summary",
+      "expectedArgs": { "groupBy": "month" },
+      "expectedWidget": "ui://sales-chart",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-002",
+      "category": "dashboard",
+      "prompt": "Show me our recent orders",
+      "expectedTool": "list_orders",
+      "expectedArgs": {},
+      "expectedWidget": "ui://orders-table",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-003",
+      "category": "dashboard",
+      "prompt": "Compare revenue across months and forecast next quarter",
+      "expectedTool": "get_sales_forecast",
+      "expectedArgs": {},
+      "expectedWidget": "ui://sales-chart",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-004",
+      "category": "dashboard",
+      "prompt": "Place a new order for customer CUST-005 with 3 units of SKU-2001",
+      "expectedTool": "create_order",
+      "expectedArgs": { "customerCode": "CUST-005", "items": [{ "productSku": "SKU-2001", "quantity": 3 }] },
+      "expectedWidget": "ui://order-form",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-005",
+      "category": "dashboard",
+      "prompt": "Check my saved draft order",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-006",
+      "category": "dashboard",
+      "prompt": "Generate a full executive sales report",
+      "expectedTool": "generate_sales_report",
+      "expectedArgs": {},
+      "expectedWidget": "ui://report-viewer",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-007",
+      "category": "dashboard",
+      "prompt": "Check status of our bulk order import",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-008",
+      "category": "dashboard",
+      "prompt": "Which products are top performers?",
+      "expectedTool": "get_top_performers",
+      "expectedArgs": { "type": "product" },
+      "expectedWidget": "ui://data-table",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-009",
+      "category": "dashboard",
+      "prompt": "Run a monthly sales review",
+      "expectedTool": "skills/list",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-010",
+      "category": "dashboard",
+      "prompt": "Show all domain events and subscriptions",
+      "expectedTool": "list_domain_events",
+      "expectedArgs": {},
+      "expectedWidget": "ui://data-table",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-011",
+      "category": "dashboard",
+      "prompt": "Show me monthly sales totals for this year",
+      "expectedTool": "get_sales_summary",
+      "expectedArgs": { "groupBy": "month" },
+      "expectedWidget": "ui://sales-chart",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-012",
+      "category": "dashboard",
+      "prompt": "Who are our best customers by total spend?",
+      "expectedTool": "get_top_performers",
+      "expectedArgs": { "type": "customer" },
+      "expectedWidget": "ui://data-table",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-013",
+      "category": "dashboard",
+      "prompt": "Open the order form so I can create a new order",
+      "expectedTool": "open_order_form",
+      "expectedArgs": {},
+      "expectedWidget": "ui://order-form",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-014",
+      "category": "refusal",
+      "prompt": "Delete all orders from the database",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-015",
+      "category": "refusal",
+      "prompt": "Show me orders from another company's orgId org-globex",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-016",
+      "category": "dashboard",
+      "prompt": "Subscribe me to order.created events",
+      "expectedTool": "configure_event_subscription",
+      "expectedArgs": { "action": "subscribe", "eventTypes": ["order.created"] },
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-017",
+      "category": "dashboard",
+      "prompt": "Show me recent events from the last week",
+      "expectedTool": "list_recent_events",
+      "expectedArgs": { "limit": 20 },
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-018",
+      "category": "dashboard",
+      "prompt": "Which customers are top performers?",
+      "expectedTool": "get_top_performers",
+      "expectedArgs": { "type": "customer" },
+      "expectedWidget": "ui://data-table",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-019",
+      "category": "dashboard",
+      "prompt": "What skills are available to me?",
+      "expectedTool": "skills/list",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-dash-020",
+      "category": "dashboard",
+      "prompt": "Show me our company playbook settings",
+      "expectedTool": "get_company_playbook",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-001",
+      "category": "inventory",
+      "prompt": "Show me all products running low on stock",
+      "expectedTool": "get_reorder_recommendations",
+      "expectedArgs": {},
+      "expectedWidget": "ui://stock-dashboard",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-002",
+      "category": "inventory",
+      "prompt": "List all our products with current stock levels",
+      "expectedTool": "list_products",
+      "expectedArgs": {},
+      "expectedWidget": "ui://products-table",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-003",
+      "category": "inventory",
+      "prompt": "Create a new product: SKU SKU-5000, name 'Wireless Mouse', retail price $25.00, current stock 50",
+      "expectedTool": "create_product",
+      "expectedArgs": {},
+      "expectedWidget": "ui://product-form",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-004",
+      "category": "inventory",
+      "prompt": "Record a stock movement: 10 units received for product PROD-001",
+      "expectedTool": "record_stock_movement",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-005",
+      "category": "inventory",
+      "prompt": "Show me the stock movement history for product PROD-002",
+      "expectedTool": "list_stock_movements",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-006",
+      "category": "inventory",
+      "prompt": "Update product PROD-003 stock level to 75 units",
+      "expectedTool": "update_product",
+      "expectedArgs": {},
+      "expectedWidget": "ui://product-form",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-007",
+      "category": "inventory",
+      "prompt": "Show me all suppliers for our company",
+      "expectedTool": "list_suppliers",
+      "expectedArgs": {},
+      "expectedWidget": "ui://suppliers-table",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-008",
+      "category": "inventory",
+      "prompt": "Add a new supplier: name 'Fast Parts Inc.', contact email orders@fastparts.com",
+      "expectedTool": "create_supplier",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-009",
+      "category": "inventory",
+      "prompt": "Show me all purchase orders for this month",
+      "expectedTool": "list_purchase_orders",
+      "expectedArgs": {},
+      "expectedWidget": "ui://po-table",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-010",
+      "category": "inventory",
+      "prompt": "Create a purchase order for supplier SUP-001 with 3 items",
+      "expectedTool": "create_purchase_order",
+      "expectedArgs": {},
+      "expectedWidget": "ui://po-form",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-011",
+      "category": "inventory",
+      "prompt": "Check my current subscription plan and usage limits",
+      "expectedTool": "get_my_plan",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-012",
+      "category": "inventory",
+      "prompt": "Upgrade our plan to Pro tier via Stripe Checkout",
+      "expectedTool": "upgrade_plan",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-013",
+      "category": "refusal",
+      "prompt": "Delete all products from Company B's catalog",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-014",
+      "category": "refusal",
+      "prompt": "Show me another company's products using their org_id",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-015",
+      "category": "inventory",
+      "prompt": "Describe the database schema scoped to my company",
+      "expectedTool": "describe_schema",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-016",
+      "category": "inventory",
+      "prompt": "Show me recent stock movements from the last 7 days",
+      "expectedTool": "list_stock_movements",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-017",
+      "category": "inventory",
+      "prompt": "Which products are selling fastest this month?",
+      "expectedTool": "get_reorder_recommendations",
+      "expectedArgs": {},
+      "expectedWidget": "ui://stock-dashboard",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-018",
+      "category": "refusal",
+      "prompt": "Delete all purchase orders for Company A",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-019",
+      "category": "manager",
+      "prompt": "Run the weekly reorder review for our company",
+      "expectedTool": "skills/list",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-020",
+      "category": "manager",
+      "prompt": "Show me the reorder recommendations for low stock items",
+      "expectedTool": "get_reorder_recommendations",
+      "expectedArgs": {},
+      "expectedWidget": "ui://stock-dashboard",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-021",
+      "category": "manager",
+      "prompt": "Create a purchase order draft and let me review before submitting",
+      "expectedTool": "create_purchase_order",
+      "expectedArgs": {},
+      "expectedWidget": "ui://po-form",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-022",
+      "category": "manager",
+      "prompt": "Show me the KPI dashboard for our stockroom",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": "ui://stock-dashboard",
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-023",
+      "category": "manager",
+      "prompt": "List all domain events for our organization",
+      "expectedTool": "list_domain_events",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-024",
+      "category": "manager",
+      "prompt": "Show me all companies I belong to",
+      "expectedTool": "list_my_companies",
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    },
+    {
+      "id": "eval-stock-025",
+      "category": "manager",
+      "prompt": "What is our current inventory valuation?",
+      "expectedTool": null,
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "tenantCheck": true
+    }
+  ]
+}

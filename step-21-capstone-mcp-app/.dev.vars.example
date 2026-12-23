@@ -1,0 +1,20 @@
+# Copy this file to .dev.vars and fill in your values
+# NEVER commit .dev.vars to git
+
+# Neon Postgres database for Stockroom Inventory business data
+DATABASE_URL=postgresql://user:password@your-neon-host/neondb?sslmode=require&channel_binding=require
+
+# Better Auth secret (minimum 16 characters)
+BETTER_AUTH_SECRET=your-better-auth-secret-change-in-production
+
+# Stripe test mode keys (for billing - step 20 pattern)
+STRIPE_SECRET_KEY=rk_test_your_stripe_secret_key
+STRIPE_PRO_PRICE_ID=price_pro_your_price_id
+STRIPE_TEAM_PRICE_ID=price_team_your_price_id
+STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
+
+# Stripe webhook endpoint (called by Stripe after payment)
+STRIPE_WEBHOOK_ENDPOINT=https://your-worker.workers.dev/webhooks/stripe
+
+# Base URL for your Worker (used in Stripe checkout redirect URLs)
+BASE_URL=https://your-worker.workers.dev
