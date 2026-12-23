@@ -9,7 +9,7 @@
 ## End-to-End Verification
 
 ### Claude (Full CRUD Verified)
-- **`create_product`**: Added `PEX-ELB-050` (`PEX elbow 1/2 inch`, cost `0.85`, retail `1.50`, stock `8`, min `10`) with confirmation flow (`CONFIRM`).
+- **`create_product`**: Added `PEX-ELB-050` (`PEX elbow 1/2 inch`, cost `0.85`, retail `1.50`, stock `8`, min `10`) with human-in-the-loop confirmation flow (`CONFIRM`).
 - **`reorder_recommendations`**: Verified threshold `10` flags `PEX-ELB-050` as low stock (`8` in stock, shortfall `2`, estimated cost `1.70`).
 - **`list_suppliers`**: Returned existing supplier `Acme Packaging` (`orders@acmepackaging.test`).
 - **`create_supplier`**: Created `Apex Plumbing Supply` (`orders@apexplumbing.com`).
@@ -26,9 +26,21 @@
 - Skipped blocking `billingCheck` warning in `list_suppliers` / `list_purchase_orders` to reduce latency.
 - Suppressed benign Hyperdrive/Neon `socket has been closed` console error in `src/db.ts`.
 
+## What We're Building Next: GTM & CRM MCP App (Sell the Work, Not the Software)
+Beyond the Stockroom inventory capstone, we are actively working on a **GTM & CRM Model Context Protocol (MCP) app** that runs directly inside AI agents like Claude and Cursor:
+- **What it does:** Helps teams define Ideal Customer Profiles (ICPs), enrich and score leads, deduplicate contacts, draft personalized outbound outreach, and sync approved drafts directly into CRMs like HubSpot and Attio.
+- **First service to sell:** Automated outbound pipeline prep — turning raw target criteria into enriched, deduplicated, CRM-synced leads with ready-to-send outreach drafts.
+- **Who it is for:** B2B SaaS founders, automation agencies, and lean sales teams who want pipeline outcomes without living inside a CRM dashboard.
+- **Pricing per result:** Usage-based pricing tied to verified outcomes (e.g., per qualified, deduplicated, CRM-synced lead or per outreach-ready account batch), rather than selling another seat-based SaaS tool.
+
+## Reflection
+- **What I learned:** How to build, deploy, and debug a multi-tenant remote MCP server on Cloudflare Workers with Hyperdrive, Neon PostgreSQL, OAuth, and real client testing across both Claude and ChatGPT.
+- **What was hard and how I got past it:** ChatGPT repeatedly interrupted `list_suppliers` and `list_purchase_orders` even though Cloudflare Worker logs returned `status: "success"`. By tracing live logs with `wrangler tail`, fixing the missing `listPurchaseOrders` import, removing embedded `resource`/`_meta` blocks, and isolating the client-side behavior, I verified the backend end-to-end.
+- **What I will learn next on my own:** Multi-tool chaining, pre-sync CRM deduplication, and two-way syncing with HubSpot/Attio while applying these exact MCP architecture patterns to our GTM & CRM app.
+
 ## Evidence Screenshots
-- `evidence/claude-01-create-product.png`
-- `evidence/claude-02-reorder-recommendations.png`
-- `evidence/claude-03-list-suppliers.png`
-- `evidence/claude-04-supplier-po-flow.png`
-- `evidence/chatgpt-01-reorder-recommendations.png`
+- `evidance/claude-01-create-product.png`
+- `evidance/claude-02-reorder-recommendations.png`
+- `evidance/claude-03-list-suppliers.png`
+- `evidance/claude-04-supplier-po-flow.png`
+- `evidance/chatgpt-01-reorder-recommendations.png`
